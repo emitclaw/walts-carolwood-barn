@@ -1,22 +1,12 @@
 #!/opt/homebrew/bin/python3.14
 """
-Packs the verified CAD meshes for Walt's Carolwood Barn across three major milestones:
-  - v6.3 (Original Modeler Flat-Pack Baseline w/ 22 Pegs, 6.5mm walls, chunky windows, blind boxy cupola)
-  - v7.0 (Peg-Free 2.80mm Thinned Monolithic Baseline)
-  - v7.3 (Authentic Reference-Photo Edition: Slender 0.55mm-muntin windows, Open See-Through Dark-Core Cupola,
-          Barn Red Ridge-Apex Pulley Hoist Beam, North & South Hayloft Doors, and 3 Color-Separated P1S Print Plates)
+Packs the verified CAD meshes for Walt's Carolwood Barn across four major milestones:
+  - v6.3 (Original Modeler Flat-Pack Baseline: 68 parts, 22 pegs, 6.50 mm walls, chunky 2.09 mm proud windows, blind cupola)
+  - v7.0 (Peg-Free Thinned Lower-Wall Baseline: 2.80 mm lower walls, 6.50 mm upper gables, pre-photo window trim)
+  - v7.3 (See-Through Dark-Core Cupola & 0.55 mm Window Edition: still had 6.50 mm upper gables & 1.95 mm deep window slabs)
+  - v7.4 (True-Scale 1.65 mm Uniform Thin-Wall & Ultra-Slim Flush Window Edition: full-height 1.65 mm wall/gable core,
+          +0.04 mm flush 0.74 mm window frames with 0.38 x 0.48 mm glazing muntins, rebuilt 0.94 mm flush Main Door Frame)
 into a compact gzipped indexed binary bundle (`data/walts-barn-compare.bin.gz`) for 60-FPS Three.js WebGL2 comparison.
-
-Coordinate transform from OpenSCAD Z-up millimeters to Three.js Y-up scene units (1 unit = 100 mm):
-  OpenSCAD Barn coordinates (x_mm, y_mm, z_mm):
-    -X = West Covered Porch / Corral Side, +X = East Casement Window Side
-    -Y = South Front Main Barn Doors & Small Bump-Out Room, +Y = North Rear 40-Pane Window Gable
-    +Z = Elevation above Z = 0.000 mm ground plane
-  Three.js (X, Y, Z) right-handed Y-up (with South Front Main Doors facing +Z toward default camera!):
-    three_X = +x_mm * 0.01
-    three_Y = +z_mm * 0.01
-    three_Z = -y_mm * 0.01
-  (Jacobian det = +1 -> preserves outward counter-clockwise triangle winding!)
 """
 
 import glob
@@ -40,13 +30,14 @@ V63_RAW_9IN_DIR = os.path.join(
 )
 V70_ASM_DIR = os.path.join(BARN_ROOT, "Walt's Barn v7.0", "meshes_assembled_v7")
 V73_ASM_DIR = os.path.join(BARN_ROOT, "Walt's Barn v7.3", "meshes_assembled_v7_3")
-V73_3MF_PATH = os.path.join(BARN_ROOT, "Walt's Barn v7.3 - P1S.3mf")
+V74_ASM_DIR = os.path.join(BARN_ROOT, "Walt's Barn v7.4", "meshes_assembled_v7_4")
+V74_3MF_PATH = os.path.join(BARN_ROOT, "Walt's Barn v7.4 - P1S.3mf")
 
 VIEWER_DIR = os.path.join(BARN_ROOT, "Interactive_3D_Viewer")
 DATA_DIR = os.path.join(VIEWER_DIR, "data")
 os.makedirs(DATA_DIR, exist_ok=True)
 
-SCALE = 0.01  # 1 Three.js unit = 100 mm (so 228 mm barn spans 2.28 units, P1S bed = 2.56 x 2.56 units)
+SCALE = 0.01  # 1 Three.js unit = 100 mm
 
 
 def read_binstl_tris_mm(path, unit_mult=1.0):
@@ -69,10 +60,6 @@ def read_binstl_tris_mm(path, unit_mult=1.0):
 
 
 def merge_stls_to_indexed_three(file_specs):
-    """
-    file_specs: list of (stl_path, unit_mult)
-    Maps OpenSCAD (x_mm, y_mm, z_mm) -> Three.js (+x, +z, -y) * SCALE and indexes unique vertices.
-    """
     blocks = [read_binstl_tris_mm(p, mult) for p, mult in file_specs]
     all_tris = np.concatenate(blocks, axis=0)
     m = len(all_tris)
@@ -89,11 +76,7 @@ def merge_stls_to_indexed_three(file_specs):
     return uniq_v, idx
 
 
-def extract_v73_print_plates_from_3mf(tmf_path):
-    """
-    Extracts exact vertex-for-vertex Plate 2 (Barn Red), Plate 3 (Shingle Grey), and Plate 4 (Jade White)
-    plate-local [0..256] x [0..256] mm meshes directly from the validated root `Walt's Barn v7.3 - P1S.3mf`!
-    """
+def extract_print_plates_from_3mf(tmf_path):
     ns = {
         "m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02",
         "p": "http://schemas.microsoft.com/3dmanufacturing/production/2015/06",
@@ -146,7 +129,6 @@ def extract_v73_print_plates_from_3mf(tmf_path):
                 for pth, sid, Rc, Tc in top_comps[oid]:
                     sv, st = sub_meshes[(pth, sid)]
                     vw = ((sv @ Rc.T) + Tc) @ Rb.T + Tb
-                    # Center plate [0..256] around (0, 0) -> subtract (px0 + 128, py0 + 128, 0)
                     vp = vw - np.array([px0 + 128.0, py0 + 128.0, 0.0], dtype=np.float32)
                     plate_tris_mm[pid].append(vp[st])
 
@@ -169,12 +151,12 @@ def main():
     c63 = lambda fn: (os.path.join(V63_CLEAN_DIR, fn), 1.0)
     v70 = lambda fn: (os.path.join(V70_ASM_DIR, fn), 1.0)
     v73 = lambda fn: (os.path.join(V73_ASM_DIR, fn), 1.0)
+    v74 = lambda fn: (os.path.join(V74_ASM_DIR, fn), 1.0)
 
-    # Locate all 21 wall pegs + 1 pergola cupola peg from raw v.6.3 9in folder (meters -> *1000 mm!)
     peg_files = sorted(glob.glob(os.path.join(V63_RAW_9IN_DIR, "*Peg*.stl")))
     wall_pegs = [(p, 1000.0) for p in peg_files if "PegPergola" not in os.path.basename(p)]
     cupola_peg = [(p, 1000.0) for p in peg_files if "PegPergola" in os.path.basename(p)]
-    assert len(wall_pegs) == 21 and len(cupola_peg) == 1, f"Expected 21+1 pegs, got {len(wall_pegs)}+{len(cupola_peg)}"
+    assert len(wall_pegs) == 21 and len(cupola_peg) == 1
 
     v63_walls = [
         c63("WallNorth.stl"), c63("WallEast.stl"), c63("WallSouth.stl"),
@@ -205,6 +187,16 @@ def main():
     )
     v73_roof = [v73("Walts_Barn_v7_3_Main_Roof.stl"), v73("Walts_Barn_v7_3_Small_Front_Roof.stl")]
 
+    v74_walls = [
+        v74("Walts_Barn_v7_4_Walls_Shell.stl"),
+        v74("Walts_Barn_v7_4_Corral_Fence.stl"),
+        v74("Walts_Barn_v7_4_Hoist_Beam.stl"),
+    ]
+    v74_trim_white = (
+        [v74(fn) for fn in sorted(os.listdir(V74_ASM_DIR)) if "_Win_" in fn]
+        + [v74("Walts_Barn_v7_4_Main_Door_Frame.stl")]
+    )
+
     mesh_groups = {
         # --- v6.3 Original Baseline ---
         "v63_walls_red":         v63_walls,
@@ -215,27 +207,31 @@ def main():
         "v63_cupola_peg_gold":   cupola_peg,
         "v63_cupola_cap_grey":   [c63("Roof_PergolaTop.stl")],
 
-        # --- v7.0 Peg-Free Thinned Baseline (reuses v73_roof_grey!) ---
+        # --- v7.0 Peg-Free Thinned Lower-Wall Baseline (reuses v73_roof_grey) ---
         "v70_walls_red":         v70_walls,
         "v70_trim_white":        v70_trim_white,
         "v70_cupola_base_white": [v70("Walts_Barn_v7_Cupola_Base.stl")],
         "v70_cupola_cap_grey":   [v70("Walts_Barn_v7_Cupola_Roof_Cap.stl")],
 
-        # --- v7.3 Latest Authentic Reference-Photo Edition ---
+        # --- v7.3 See-Through Dark-Core Cupola & 0.55 mm Window Edition ---
         "v73_walls_red":         v73_walls,
         "v73_trim_white":        v73_trim_white,
         "v73_roof_grey":         v73_roof,
         "v73_cupola_base_white": [v73("Walts_Barn_v7_3_Cupola_Base.stl")],
         "v73_cupola_core_dark":  [v73("Walts_Barn_v7_3_Cupola_Shadow_Core.stl")],
         "v73_cupola_cap_grey":   [v73("Walts_Barn_v7_3_Cupola_Roof_Cap.stl")],
+
+        # --- v7.4 Latest True-Scale 1.65 mm Uniform Thin-Wall & Ultra-Slim Flush Window Edition ---
+        # (reuses v73_roof_grey, v73_cupola_base_white, v73_cupola_core_dark, v73_cupola_cap_grey)
+        "v74_walls_red":         v74_walls,
+        "v74_trim_white":        v74_trim_white,
     }
 
     compiled = {}
     for key, specs in mesh_groups.items():
         compiled[key] = merge_stls_to_indexed_three(specs)
 
-    # Also extract exact Plate 2 (Red), Plate 3 (Grey), and Plate 4 (White) print-plate layouts from v7.3 .3mf!
-    plate_meshes = extract_v73_print_plates_from_3mf(V73_3MF_PATH)
+    plate_meshes = extract_print_plates_from_3mf(V74_3MF_PATH)
     compiled.update(plate_meshes)
 
     chunks = []
@@ -266,7 +262,7 @@ def main():
 
     header = {
         "model": "Walt's Carolwood Barn (1950 Holmby Hills / Griffith Park) - Bambu Lab P1S 3D Print Kit",
-        "versions": ["v6.3", "v7.0", "v7.3"],
+        "versions": ["v6.3", "v7.0", "v7.3", "v7.4"],
         "scale_unit_mm": 100.0,
         "meshes": meshes_meta,
     }
