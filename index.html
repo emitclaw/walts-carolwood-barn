@@ -17,7 +17,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <title>Walt's Carolwood Barn - Interactive 3D CAD &amp; Version Comparison (v6.3 vs v7.0 vs v7.3 vs v7.4)</title>
+  <title>Walt's Carolwood Barn - Interactive 3D CAD &amp; Version Comparison (v6.3 to v7.5)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -490,14 +490,17 @@
     dialog li strong { color: var(--text); }
 
     .table-scroll {
-      overflow-x: auto;
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(440px, 62vh);
       margin: 10px 0 14px;
       border: 1px solid var(--border);
       border-radius: 10px;
     }
     table.compare-table {
       width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       font-size: 12.5px;
       text-align: left;
     }
@@ -515,12 +518,21 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       vertical-align: top;
     }
+    table.compare-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
     table.compare-table thead th {
-      background: rgba(255, 255, 255, 0.06);
+      background: #1a2436;
       color: var(--accent-strong);
       font-weight: 700;
     }
     table.compare-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--panel-solid);
       color: var(--text);
       font-weight: 600;
       white-space: nowrap;
@@ -568,7 +580,7 @@
       <div class="loader-badge">1950 Holmby Hills / Griffith Park - Bambu Lab P1S</div>
       <p class="loader-title">Walt Disney's Carolwood Barn</p>
       <p id="loader-status" class="loader-sub">
-        Loading 4-version watertight CAD comparison bundle (v6.3, v7.0, v7.3 &amp; v7.4)...
+        Loading 5-version watertight CAD comparison bundle (v6.3, v7.0, v7.3, v7.4 &amp; v7.5)...
       </p>
       <progress id="loader-progress" max="100" value="18">18%</progress>
     </div>
@@ -585,9 +597,10 @@
       <label for="left-ver-select" class="visually-hidden">Left viewport model version</label>
       <select id="left-ver-select">
         <option value="v6.3" selected>v6.3 Original Baseline</option>
+        <option value="v7.4">v7.4 Rounded Cupola &amp; Dense Battens</option>
         <option value="v7.3">v7.3 Pre-Thin Gables &amp; 0.55 mm Win</option>
         <option value="v7.0">v7.0 Peg-Free Lower Walls</option>
-        <option value="v7.4">v7.4 Latest True-Scale</option>
+        <option value="v7.5">v7.5 Latest Photo-Verified</option>
       </select>
       <span id="left-pane-meta" class="pane-meta">68 parts, 22 pegs, 6.5 mm walls</span>
     </div>
@@ -595,12 +608,13 @@
       <span class="pane-tag">Right</span>
       <label for="right-ver-select" class="visually-hidden">Right viewport model version</label>
       <select id="right-ver-select">
-        <option value="v7.4" selected>v7.4 Latest True-Scale</option>
+        <option value="v7.5" selected>v7.5 Latest Photo-Verified</option>
+        <option value="v7.4">v7.4 Rounded Cupola &amp; Dense Battens</option>
         <option value="v7.3">v7.3 Pre-Thin Gables &amp; 0.55 mm Win</option>
         <option value="v7.0">v7.0 Peg-Free Lower Walls</option>
         <option value="v6.3">v6.3 Original Baseline</option>
       </select>
-      <span id="right-pane-meta" class="pane-meta">1.65 mm uniform walls, 0.38 mm muntins</span>
+      <span id="right-pane-meta" class="pane-meta">Straight 54 deg cupola, exact photo batten counts</span>
     </div>
   </div>
 
@@ -611,7 +625,7 @@
         <div class="brand-dot" aria-hidden="true"></div>
         <div>
           <h1>Walt's Carolwood Barn - Interactive 3D Comparison</h1>
-          <span>Compare v6.3 Baseline vs v7.0 vs v7.3 vs v7.4 True-Scale Thin-Wall &amp; Ultra-Slim Windows</span>
+          <span>Compare v6.3 Baseline through v7.5 Straight-Pyramid Cupola &amp; Exact Photo-Counted Vertical Battens</span>
         </div>
       </div>
 
@@ -620,7 +634,8 @@
           Side-by-Side Split: OFF
         </button>
         <div class="divider-v" aria-hidden="true"></div>
-        <button type="button" data-quick-ver="v7.4" aria-pressed="true">v7.4 Latest</button>
+        <button type="button" data-quick-ver="v7.5" aria-pressed="true">v7.5 Latest</button>
+        <button type="button" data-quick-ver="v7.4" aria-pressed="false">v7.4</button>
         <button type="button" data-quick-ver="v7.3" aria-pressed="false">v7.3</button>
         <button type="button" data-quick-ver="v7.0" aria-pressed="false">v7.0</button>
         <button type="button" data-quick-ver="v6.3" aria-pressed="false">v6.3 Original</button>
@@ -646,8 +661,11 @@
             <button type="button" id="mode-split-btn" class="split-cta" aria-pressed="false">Split Compare</button>
           </div>
           <div id="single-ver-group" class="btn-stack">
-            <button type="button" data-ver-btn="v7.4" aria-pressed="true">
-              v7.4 True-Scale 1.65 mm Walls &amp; Slim Win (Latest)
+            <button type="button" data-ver-btn="v7.5" aria-pressed="true">
+              v7.5 Straight Cupola &amp; Photo Battens (Latest)
+            </button>
+            <button type="button" data-ver-btn="v7.4" aria-pressed="false">
+              v7.4 Thin 1.65 mm Walls &amp; Slim Win
             </button>
             <button type="button" data-ver-btn="v7.3" aria-pressed="false">
               v7.3 Dark-Core Cupola (6.5 mm Gables)
@@ -663,7 +681,7 @@
             Highlight v6.3 Pegs (x22) in Gold: ON
           </button>
           <p id="ver-hint" class="field-hint">
-            Tip: Turn on Split Compare and switch Left between v6.3 or v7.3 vs v7.4 on Right to inspect the 1.65 mm full-height thin walls and ultra-slim flush windows.
+            Tip: Turn on Split Compare and switch Left between v7.4 or v6.3 vs v7.5 on Right to compare the straight 54-deg pyramidal cupola roof and photo-counted vertical battens.
           </p>
         </div>
 
@@ -723,7 +741,7 @@
           <div class="btn-grid">
             <button type="button" data-base="lawn" aria-pressed="true">Carolwood Lawn</button>
             <button type="button" data-base="p1s" aria-pressed="false">P1S 256 mm Bed</button>
-            <button type="button" data-base="plates" aria-pressed="false">3 Print Plates (v7.4)</button>
+            <button type="button" data-base="plates" aria-pressed="false">3 Print Plates (v7.5)</button>
             <button type="button" data-base="none" aria-pressed="false">360 Off</button>
           </div>
           <div class="btn-grid">
@@ -740,15 +758,15 @@
       </aside>
 
       <div id="info-pill" class="info-pill">
-        <strong id="callout-title">v7.4 True-Scale Thin-Wall &amp; Ultra-Slim Window Edition</strong>
+        <strong id="callout-title">v7.5 Straight-Pyramid Cupola &amp; Photo-Counted Vertical Batten Edition</strong>
         <p id="callout-body">
-          Uniform 1.65 mm full-height wall &amp; gable core (2.10 mm w/ battens, -75% vs 6.50 mm gables), ultra-slim +0.04 mm flush windows (0.74 mm border, 0.38 x 0.48 mm glazing muntins, -66% frame depth), rebuilt flush Main Door Frame, and open dark-core cupola.
+          Straight-sided ~54 deg pyramidal cupola roof (1 lower center split, 0 upper center split, sharp copper apex), photo-counted 0.90 mm 1x2 redwood battens &amp; grooved flat board doors, uniform 1.65 mm walls, and +0.04 mm flush 0.38 mm-muntin windows.
         </p>
         <div class="diff-chip-row">
-          <span class="diff-chip">1.65 mm Walls (-75%)</span>
-          <span class="diff-chip">0.74 mm Borders</span>
+          <span class="diff-chip">Straight 54 deg Cupola</span>
+          <span class="diff-chip">Photo-Counted Battens</span>
+          <span class="diff-chip">1.65 mm Thin Walls</span>
           <span class="diff-chip">0.38 mm Muntins</span>
-          <span class="diff-chip">Dark-Core Cupola</span>
         </div>
       </div>
     </div>
@@ -772,21 +790,22 @@
 
   <!-- ==================== SPECS COMPARISON TABLE & HELP MODAL ==================== -->
   <dialog id="compare-dialog" closedby="any" aria-labelledby="compare-dialog-title">
-    <h2 id="compare-dialog-title">Walt's Carolwood Barn - CAD Revision Comparison (v6.3 to v7.4)</h2>
+    <h2 id="compare-dialog-title">Walt's Carolwood Barn - CAD Revision Comparison (v6.3 to v7.5)</h2>
     <p>
-      Every revision preserves the exact 9-inch (~1:48 O-scale, 228 x 193 x 126 mm) Carolwood Barn proportions while resolving Bambu Studio 3MF warnings, removing flat-pack assembly pegs, and matching historic Holmby Hills / Griffith Park reference photos.
+      Every revision preserves the exact 9-inch (~1:48 O-scale, 228 x 193 x 127 mm) Carolwood Barn proportions while resolving Bambu Studio 3MF warnings, removing flat-pack assembly pegs, and matching historic Holmby Hills / Griffith Park reference photos.
     </p>
 
-    <div class="table-scroll">
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="compare-table-caption">
       <table class="compare-table">
-        <caption>Key Geometric and Bambu Lab P1S Printability Improvements Across Versions</caption>
+        <caption id="compare-table-caption">Key Geometric and Bambu Lab P1S Printability Improvements Across Versions</caption>
         <thead>
           <tr>
             <th scope="col">Feature</th>
             <th scope="col">v6.3 Original</th>
             <th scope="col">v7.0 Thinned Lower</th>
             <th scope="col">v7.3 Dark Cupola</th>
-            <th scope="col">v7.4 Latest True-Scale</th>
+            <th scope="col">v7.4 Thin Walls &amp; Win</th>
+            <th scope="col">v7.5 Latest Photo-Exact</th>
           </tr>
         </thead>
         <tbody>
@@ -795,35 +814,48 @@
             <td>68 parts, 22 pegs</td>
             <td>18 parts, 0 pegs</td>
             <td>19 parts, 0 pegs</td>
+            <td>19 parts, 0 pegs</td>
             <td class="col-latest">19 watertight parts, 0 pegs</td>
           </tr>
           <tr>
             <th scope="row">Wall &amp; Gable Thickness</th>
-            <td>6.50 mm slabs everywhere + West peg holes</td>
-            <td>2.80 mm lower walls, but 6.50 mm gables/tops &amp; 5.85 mm corner blocks</td>
-            <td>2.80 mm lower walls, 6.50 mm gables/bump-out tops, 4.69 mm door wall</td>
-            <td class="col-latest">Uniform 1.65 mm core (2.10 mm w/ battens, 4 solid loops) ALL THE WAY UP gables &amp; bump-out (-75% thinner)</td>
+            <td>6.50 mm slabs + West peg holes</td>
+            <td>2.80 mm lower, 6.50 mm gables</td>
+            <td>2.80 mm lower, 6.50 mm gables</td>
+            <td>Uniform 1.65 mm core all the way up</td>
+            <td class="col-latest">Uniform 1.65 mm core (2.07 mm w/ battens) all the way to ridge (-75%)</td>
           </tr>
           <tr>
-            <th scope="row">10 Window Frames &amp; Door Trim</th>
-            <td>2.09 mm stick-out, 2.65 mm border, 4.30 mm mullion, 1.29 mm bars; front bump-out bricked up</td>
-            <td>1-piece flat-backed chunky frames; front bump-out opened</td>
-            <td>1.14 mm border, 1.12 mm mullion, 0.55 x 1.43 mm deep muntins (1.95-2.39 mm slab); raw v6.3 door trim</td>
-            <td class="col-latest">Ultra-slim +0.04 mm flush w/ battens (0.94 mm frame): 0.74 mm border, 0.74 mm mullion, 0.38 x 0.48 mm muntins + slim 0.94 mm Main Door Frame</td>
+            <th scope="row">Vertical Battens &amp; Doors</th>
+            <td>Over-dense 2.1 mm fat battens (42 East, 40 North, battens on doors)</td>
+            <td>Inherited v6.3 over-dense fat battens</td>
+            <td>Inherited v6.3 over-dense fat battens</td>
+            <td>Inherited v6.3 over-dense fat battens</td>
+            <td class="col-latest">Exact photo-counted 0.90 mm 1x2 battens (30 East, 29 North, 4 left of South door) + 7+7 grooved flat door boards</td>
           </tr>
           <tr>
-            <th scope="row">Rooftop Cupola</th>
+            <th scope="row">10 Windows &amp; Door Trim</th>
+            <td>2.09 mm stick-out, 4.30 mm mullion, 1.29 mm bars; front bump-out solid</td>
+            <td>1-piece chunky frames; front bump-out opened</td>
+            <td>1.14 mm border, 0.55 x 1.43 mm deep muntins; v6.3 door trim</td>
+            <td>Ultra-slim +0.04 mm flush (0.74 mm border, 0.38 x 0.48 mm muntins)</td>
+            <td class="col-latest">Ultra-slim +0.07 mm flush (0.74 mm border, 0.38 x 0.48 mm muntins) + slim 0.94 mm Main Door Frame</td>
+          </tr>
+          <tr>
+            <th scope="row">Rooftop Cupola &amp; Cap</th>
             <td>Solid blind walls &amp; stubby cap</td>
-            <td>Peg-free seated base, blind indents</td>
-            <td>12 cut-through arches + Dark Shadow Core + 2-tier pagoda cap</td>
-            <td class="col-latest">12 cut-through arches + Dark Shingle Grey Shadow Core (no paint) + 2-tier pagoda cap</td>
+            <td>Peg-free base, blind indents</td>
+            <td>12 open arches + Dark Core, but convex 47-&gt;38 deg rounded cap (5/4 lines)</td>
+            <td>12 open arches + Dark Core, convex rounded cap (5/4 lines)</td>
+            <td class="col-latest">12 open arches + Dark Core + crisp straight ~54 deg pyramid cap (1 lower split, 0 upper split, sharp apex)</td>
           </tr>
           <tr>
             <th scope="row">Bambu Studio P1S 3MF</th>
             <td>Mixed meter/mm scales, non-manifold edges</td>
             <td>4-plate P1S 3MF (Prime Tower toast)</td>
-            <td>Zero warnings, Arachne default 85%</td>
-            <td class="col-latest">Zero warnings, Arachne 75% thin-bead + 0.4 mm Layer-1 calibrated for 0.38 mm muntins, 0.0000 mm^3 collision</td>
+            <td>Zero warnings, Arachne 85%</td>
+            <td>Zero warnings, Arachne 75%</td>
+            <td class="col-latest">10/10 Bambu checks, Arachne 75% thin-bead, 0.0000 mm^3 collision</td>
           </tr>
         </tbody>
       </table>
@@ -831,10 +863,10 @@
 
     <h3>Interactive Viewer Tips</h3>
     <ul>
-      <li><strong>Side-by-Side Split Compare:</strong> Click <strong>Side-by-Side Split</strong> in the top bar to view <strong>v6.3 Original</strong> on the Left and <strong>v7.3 Latest</strong> on the Right with pixel-locked 3D camera movement. You can change either side's version pill at the top of each pane.</li>
-      <li><strong>Check the Forgotten Bump-Out Window:</strong> Click the <strong>Bump-Out Windows</strong> camera button, turn on <strong>Split Compare</strong>, and switch to <strong>Night</strong> (which turns on the 2700K workshop lights). In v6.3 on the Left, the front bump-out window is blocked solid red; in v7.3 on the Right, warm workshop light glows through all 8 slender panes.</li>
-      <li><strong>Inspect the Paint-Free Dark Cupola:</strong> Click <strong>Cupola (Dark Arches)</strong>, then click <strong>Explode Cupola</strong> (100% lift) to watch the Dark Shingle Grey <code>Cupola_Shadow_Core</code> float out from inside the white 12-arch <code>Cupola_Base</code>.</li>
-      <li><strong>Inspect All 3 Print Plates:</strong> Under Display Base, choose <strong>3 Print Plates (v7.4)</strong> to examine Plate 2 (1.65 mm Thin Barn Red Walls), Plate 3 (Shingle Grey + Dark Core), and Plate 4 (Jade White 0.94 mm Ultra-Slim Windows &amp; Door Trim) arranged on three 256 x 256 mm Bambu Lab P1S Textured PEI beds.</li>
+      <li><strong>Compare v7.4 vs v7.5 Cupola &amp; Vertical Lines:</strong> Click <strong>Side-by-Side Split</strong>, set Left to <strong>v7.4 Rounded Cupola &amp; Dense Battens</strong> and Right to <strong>v7.5 Latest Photo-Verified</strong>, then click <strong>Cupola (Dark Arches)</strong> or <strong>East Casements</strong> to see the straight-sided pyramidal cupola roof and true 12-inch-scale vertical batten counts.</li>
+      <li><strong>Check the Forgotten Bump-Out Window:</strong> Click <strong>Bump-Out Windows</strong>, turn on <strong>Split Compare</strong> (v6.3 Left vs v7.5 Right), and switch to <strong>Night</strong>. In v6.3 the front bump-out window is solid red; in v7.5 warm 2700K workshop light glows through all 8 slender panes framed by 5 interior battens instead of 9 fat ones.</li>
+      <li><strong>Inspect the Paint-Free Dark Cupola:</strong> Click <strong>Cupola (Dark Arches)</strong>, then click <strong>Explode Cupola</strong> (100% lift) to watch the Dark Shingle Grey <code>Cupola_Shadow_Core</code> float out from inside the white 12-arch <code>Cupola_Base</code> beneath the crisp 54-deg pyramidal shake cap.</li>
+      <li><strong>Inspect All 3 Print Plates:</strong> Under Display Base, choose <strong>3 Print Plates (v7.5)</strong> to examine Plate 2 (1.65 mm Photo-Counted Batten Barn Red Walls), Plate 3 (Shingle Grey Roofs, Straight Cupola Cap &amp; Dark Core), and Plate 4 (Jade White 0.94 mm Ultra-Slim Windows &amp; Door Trim) on three 256 x 256 mm Bambu Lab P1S Textured PEI beds.</li>
     </ul>
 
     <form method="dialog" style="display:flex;justify-content:flex-end;margin-top:12px;">
@@ -869,7 +901,7 @@
       if (!resp.ok) throw new Error(`Failed to fetch CAD bundle (HTTP ${resp.status})`);
       const gzBytes = new Uint8Array(await resp.arrayBuffer());
       loaderProgress.value = 62;
-      loaderStatus.textContent = "Decompressing watertight CAD triangles across v6.3, v7.0, v7.3 & v7.4...";
+      loaderStatus.textContent = "Decompressing watertight CAD triangles across v6.3, v7.0, v7.3, v7.4 & v7.5...";
 
       const ds = new DecompressionStream("gzip");
       const stream = new Blob([gzBytes]).stream().pipeThrough(ds);
@@ -899,65 +931,70 @@
 
     // ==================== APPLICATION STATE ====================
     const VERSION_INFO = {
+      "v7.5": {
+        shortMeta: "Straight 54 deg cupola, exact photo-counted 0.90 mm battens, 1.65 mm walls",
+        title: "v7.5 Straight-Pyramid Cupola & Photo-Counted Vertical Batten Edition (Latest)",
+        body: "Replaces the rounded dome cupola roof with a crisp straight-sided ~54 deg 4-sided pyramid (1 center lower split, 0 center upper split, sharp copper apex) and replaces v6.3's 40-42 fat 2.1 mm battens with photo-counted 0.90 mm 1x2 redwood battens + grooved flat board doors on uniform 1.65 mm walls.",
+      },
       "v7.4": {
-        shortMeta: "1.65 mm full-height walls, +0.04 mm flush 0.38 mm-muntin windows",
-        title: "v7.4 True-Scale Thin-Wall & Ultra-Slim Window Edition (Latest)",
-        body: "Uniform 1.65 mm structural wall & gable core all the way to Z=107.8 mm (2.10 mm w/ battens, -75% vs 6.50 mm gables), ultra-slim +0.04 mm flush windows (0.74 mm border, 0.38 x 0.48 mm glazing muntins, -66% frame depth), rebuilt flush Main Door Frame, and open dark-core cupola.",
+        shortMeta: "1.65 mm walls & 0.38 mm muntins (rounded cupola & dense v6.3 battens)",
+        title: "v7.4 Thin-Wall & Ultra-Slim Window Edition (Pre-Cupola/Batten Fix)",
+        body: "Carved all walls and gables to 1.65 mm and slimmed all 10 windows to +0.04 mm flush (0.74 mm border, 0.38 x 0.48 mm muntins), but still carried the convex 47->38 deg rounded cupola roof and v6.3's over-dense 40-42 fat 2.1 mm wall battens.",
       },
       "v7.3": {
         shortMeta: "Dark-core cupola & 0.55 mm muntins (still 6.5 mm gables & 1.95 mm win depth)",
-        title: "v7.3 See-Through Dark-Core Cupola Edition (Previous)",
+        title: "v7.3 See-Through Dark-Core Cupola Edition",
         body: "Introduced the 12-arch open cupola with drop-in Dark Shingle Grey shadow core and 0.55 mm muntins, but still carried 6.50 mm thick upper gables/bump-out tops, 2.80 mm lower walls, 1.43-2.39 mm deep window waffle slabs, and the thick v6.3 door frame.",
       },
       "v7.0": {
         shortMeta: "18 parts, 0 pegs, 2.80 mm lower walls, 6.50 mm gables, chunky trim",
         title: "v7.0 Peg-Free Thinned Lower-Wall Baseline",
-        body: "Eliminated all 22 flat-pack pegs, welded 9 walls into one shell (2.80 mm lower core, 6.50 mm upper gables), trued the skewed North roof gable, and opened the forgotten front bump-out window (before v7.3 cupola & v7.4 true-scale walls/windows).",
+        body: "Eliminated all 22 flat-pack pegs, welded 9 walls into one shell (2.80 mm lower core, 6.50 mm upper gables), trued the skewed North roof gable, and opened the forgotten front bump-out window (before v7.3-v7.5 cupola, thin-wall & batten upgrades).",
       },
       "v6.3": {
         shortMeta: "68 parts, 22 pegs, 6.5 mm walls, chunky frames, blind cupola",
         title: "v6.3 Original Modeler Flat-Pack Baseline",
-        body: "Original 68-part flat-pack kit: 9 separate 6.50 mm wall slabs held by 22 alignment pegs (shown in gold), chunky 2.09 mm proud window frames with 4.30 mm mullions, bricked-up front bump-out south window, plain white hoist stick, and blind unpierced cupola walls.",
+        body: "Original 68-part flat-pack kit: 9 separate 6.50 mm wall slabs held by 22 alignment pegs (shown in gold), over-dense 2.1 mm battens, chunky 2.09 mm proud window frames with 4.30 mm mullions, bricked-up front bump-out south window, and blind cupola walls.",
       },
     };
 
     const CAM_CALLOUTS = {
       hero: null,
       cupola: {
-        title: "Rooftop Cupola: Open Cut-Through Arches & Dark Shadow Core",
-        body: "v6.3 had solid blind walls with shallow 1.2 mm fake indents. v7.3 and v7.4 cut all 12 arched windows completely through thin 1.15 mm white walls and drop a Dark Shingle Grey Cupola_Shadow_Core inside so every arch looks pitch-dark without painting.",
+        title: "Rooftop Cupola: Straight ~54 deg Pyramid Roof & Open Dark-Core Arches",
+        body: "v7.3-v7.4 had a rounded convex 47->37.8 deg cap with 5/4 vertical lines per side. v7.5 matches IMG_2793 & IMG_2794: a crisp straight-sided ~54 deg pyramid (1 center split + 2 corner hip-shake edges on lower tier, 0 center splits on upper tier, smooth 4-sided sharp copper cap) over 12 open dark-core arches.",
       },
       bumpout: {
-        title: "Front Bump-Out Room: Flush +0.04 mm Slim Windows & 1.65 mm Walls",
-        body: "v6.3 forgot to cut the South wall behind the window; v7.3 still had 6.49 mm thick bump-out wall tops and 1.95 mm deep window tunnels. v7.4 thins all bump-out walls to 1.65 mm top-to-bottom and slims windows to 0.74 mm borders and 0.38 x 0.48 mm glazing bars flush with the battens.",
+        title: "Front Bump-Out Room: 5 Interior Photo-Counted Battens & Flush Slim Windows",
+        body: "v6.3 forgot to cut the South wall behind the window and crammed 9 fat 2.1 mm battens across the front (7 on sides). v7.5 matches the real Griffith Park bump-out with 5 crisp 0.90 mm interior battens + 2 corners on the front (4 per side), 1.65 mm thin walls, and +0.07 mm flush 0.38 mm-muntin windows.",
       },
       east: {
-        title: "East Long Wall: Ultra-Slim 0.74 mm Casements & 0.38 mm Muntins",
-        body: "Compare v6.3 (2.09 mm proud, 4.30 mm mullions) and v7.3 (1.14 mm border, 1.43 mm deep muntin blades) against v7.4: 0.94 mm thin frames sitting +0.04 mm flush with the vertical battens, 0.74 mm mullions, and delicate 0.38 x 0.48 mm glazing bars matching the real photos.",
+        title: "East Long Wall: Exact 30 Photo-Counted Battens (vs 42) & 0.38 mm Muntins",
+        body: "Real 1:48 photos & measured drawings show 30 vertical 1x2 battens on the 30-ft East wall (6 before Win_East_1, 8 under each window, 1 center batten in the pier between windows, 5 after Win_East_2 + 2 corners) instead of v6.3-v7.4's overcrowded 42 fat battens (which had 3 in the center pier).",
       },
       hoist: {
-        title: "South Gable: Ridge-Apex Pulley Hoist & Rebuilt Slim Main Door Frame",
-        body: "v7.4 rebuilds Main_Door_Frame from 1.98 mm deep x 1.77 mm wide down to 0.94 mm thin (+0.04 mm flush with battens) x 1.18 mm wide, allowing the entire South wall & gable to thin from 4.69-6.50 mm down to a uniform 1.65 mm core beneath the Barn Red pulley hoist beam.",
+        title: "South Gable: 4 Left Battens, 7+7 Flat Grooved Barn Doors & 4-Board Loft Door",
+        body: "v6.3-v7.4 ran raised battens across the doors and put 5 left of the doorway. v7.5 matches Barn-01-orig.JPG: 4 battens left of the door, flat 7+7-board double doors with 6+6 recessed V-groove seams, a flat 4-board hayloft door, slim 0.94 mm white door trim, and the ridge-apex Barn Red hoist.",
       },
       north: {
-        title: "North Rear Gable: 40-Pane Workshop Window & 1.65 mm Gable",
-        body: "Look at Walt's 40-pane workbench window in v7.4: slimming muntins to 0.38 x 0.48 mm and borders/mullions to 0.74 mm opens up all 40 glass panes to match the real Griffith Park photo, while the tall North gable behind it drops from 6.50 mm to 1.65 mm.",
+        title: "North Rear Gable: Exact 29 Symmetric Battens (vs 40) & 40-Pane Window",
+        body: "v7.5 replaces v6.3-v7.4's 40 fat battens with the real North elevation's 29 true-scale 0.90 mm battens (1 corner + 1 pier + 5 under side window + 3 in gap + 9 across the 40-pane workbench window + symmetric right half) and a flat 4-board hayloft door on a 1.65 mm thin gable.",
       },
       west: {
-        title: "West Covered Porch & Corral: Clean 1.65 mm Monolithic Shell",
-        body: "v6.3 had visible square peg holes punching through the outer West wall and split the porch across 3 thick 6.5 mm slabs. v7.4 welds the entire porch into a crisp 1.65 mm monolithic shell with flush 0.38 mm-muntin porch windows.",
+        title: "West Covered Porch & Corral: Photo-Counted 1-ft Pitch Battens & Clean Shell",
+        body: "v7.5 replaces the overcrowded 18 rear and 25 inner-porch fat battens with true 1-ft-pitch 0.90 mm redwood battens (13 rear outer, 19 inner porch, 2 interior + corner left of the 4-board porch man-door matching IMG_3533.JPG) on a peg-free 1.65 mm monolithic shell.",
       },
       inside: {
         title: "Interior Wall Cutaway: Uniform 1.65 mm Walls vs 6.50 mm Gables & Slabs",
-        body: "Lift the roof and toggle Split View (v7.3 or v6.3 on Left vs v7.4 on Right): v7.3 still had 6.50 mm thick North/South gables, bump-out tops, and 5.85 mm corner blocks; v7.4 carves every wall and gable to a clean 1.65 mm 4-loop core (-75% thinner!).",
+        body: "Lift the roof and toggle Split View (v6.3 or v7.3 on Left vs v7.5 on Right): v6.3 had 6.50 mm slabs with 21 pegs and v7.3 still had 6.50 mm thick gables; v7.5 carves every wall and gable to a clean 1.65 mm 4-loop core (-75% thinner!).",
       },
     };
 
     const state = {
       splitMode: false,
-      activeVersion: "v7.4",
+      activeVersion: "v7.5",
       leftVersion: "v6.3",
-      rightVersion: "v7.4",
+      rightVersion: "v7.5",
       highlightPegs: true,
       env: "day",
       lightsOn: false,
@@ -1329,13 +1366,20 @@
           mkMesh("v73_cupola_base_white", sharedMats.jadeWhite, cupolaBase, { clickableRoof: true });
           mkMesh("v73_cupola_core_dark", sharedMats.shadowCoreDark, cupolaMid, { clickableRoof: true });
           mkMesh("v73_cupola_cap_grey", sharedMats.shingleGrey, cupolaCap, { clickableRoof: true });
-        } else {
+        } else if (ver === "v7.4") {
           mkMesh("v74_walls_red", sharedMats.barnRed, body);
           mkMesh("v74_trim_white", sharedMats.jadeWhite, body);
           mkMesh("v73_roof_grey", sharedMats.shingleGrey, roofLift, { clickableRoof: true });
           mkMesh("v73_cupola_base_white", sharedMats.jadeWhite, cupolaBase, { clickableRoof: true });
           mkMesh("v73_cupola_core_dark", sharedMats.shadowCoreDark, cupolaMid, { clickableRoof: true });
           mkMesh("v73_cupola_cap_grey", sharedMats.shingleGrey, cupolaCap, { clickableRoof: true });
+        } else {
+          mkMesh("v75_walls_red", sharedMats.barnRed, body);
+          mkMesh("v75_trim_white", sharedMats.jadeWhite, body);
+          mkMesh("v73_roof_grey", sharedMats.shingleGrey, roofLift, { clickableRoof: true });
+          mkMesh("v73_cupola_base_white", sharedMats.jadeWhite, cupolaBase, { clickableRoof: true });
+          mkMesh("v73_cupola_core_dark", sharedMats.shadowCoreDark, cupolaMid, { clickableRoof: true });
+          mkMesh("v75_cupola_cap_grey", sharedMats.shingleGrey, cupolaCap, { clickableRoof: true });
         }
 
         assembledRoot.add(root);
@@ -1347,6 +1391,7 @@
         "v7.0": buildVersionNode("v7.0"),
         "v7.3": buildVersionNode("v7.3"),
         "v7.4": buildVersionNode("v7.4"),
+        "v7.5": buildVersionNode("v7.5"),
       };
 
       return {
@@ -1543,7 +1588,7 @@
       const baseHints = {
         lawn: "Holmby Hills lawn apron & 7.25-inch-gauge Carolwood Pacific live-steam track.",
         p1s: "Exact 256 x 256 mm Bambu Lab P1S Textured PEI bed with front-left AMS filament cutter zone.",
-        plates: "Actual v7.4 3-color Bambu Studio P1S print layout: Plate 2 (1.65 mm Red Walls), Plate 3 (Grey + Dark Core), Plate 4 (0.94 mm Slim White Trim).",
+        plates: "Actual v7.5 3-color Bambu Studio P1S print layout: Plate 2 (1.65 mm Photo-Batten Red Walls), Plate 3 (Grey Roofs + Straight Cupola Cap + Dark Core), Plate 4 (0.94 mm Slim White Trim).",
         none: "360 Off: Full orbit unlocked underneath the open-bottom 1.65 mm thin barn shell.",
       };
       document.getElementById("base-hint").textContent = baseHints[state.baseMode];
@@ -1553,8 +1598,8 @@
       const calloutBody = document.getElementById("callout-body");
       const spot = CAM_CALLOUTS[state.activeCalloutKey];
       if (state.baseMode === "plates") {
-        calloutTitle.textContent = "v7.4 Color-Separated Bambu Lab P1S Print Plates";
-        calloutBody.textContent = "Extracted directly from Walt's Barn v7.4 - P1S.3mf: Plate 2 prints the uniform 1.65 mm thin Barn Red walls, fence & hoist; Plate 3 prints Shingle Grey roofs, cap & dark cupola shadow core; Plate 4 prints all 10 ultra-slim 0.94 mm flush windows (0.38 mm muntins), cupola & door trim flat.";
+        calloutTitle.textContent = "v7.5 Color-Separated Bambu Lab P1S Print Plates";
+        calloutBody.textContent = "Extracted directly from Walt's Barn v7.5 - P1S.3mf: Plate 2 prints the 1.65 mm photo-counted vertical-batten Barn Red walls, fence & hoist; Plate 3 prints Shingle Grey roofs, straight ~54 deg pyramidal cupola cap & dark shadow core; Plate 4 prints all 10 ultra-slim 0.94 mm flush windows (0.38 mm muntins), cupola & door trim flat.";
       } else if (spot) {
         calloutTitle.textContent = spot.title;
         calloutBody.textContent = spot.body;
@@ -1903,7 +1948,7 @@
           if (nextBase === "plates") {
             state.splitMode = false;
             flyCamera([0.0, 3.65, 5.15], [0.0, 0.25, 0.0]);
-            announce("Showing all 3 color-separated Bambu Lab P1S print plates from v7.4");
+            announce("Showing all 3 color-separated Bambu Lab P1S print plates from v7.5");
           } else if (prevBase === "plates") {
             flyCamera([2.05, 1.18, 2.42], [0.02, 0.50, 0.04]);
           }
