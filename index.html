@@ -17,7 +17,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <title>Walt's Carolwood Barn - Interactive 3D CAD &amp; HO-Scale (1:87.1) Comparison (v6.3 to v7.6)</title>
+  <title>Walt's Carolwood Barn - Interactive 3D CAD &amp; Print-Hardened HO (1:87.1) Comparison (v6.3 to v7.8)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -476,11 +476,13 @@
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
     }
     dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
       background: rgba(5, 8, 13, 0.74);
       backdrop-filter: blur(4px);
     }
-    dialog h2 { font-size: 18px; margin-bottom: 8px; color: var(--accent); }
-    dialog h3 { font-size: 14px; margin: 14px 0 6px; color: var(--accent-strong); }
+    dialog h1 { font-size: 18px; margin-bottom: 8px; color: var(--accent); }
+    dialog h2 { font-size: 14px; margin: 14px 0 6px; color: var(--accent-strong); }
     dialog p, dialog ul {
       font-size: 13px;
       line-height: 1.55;
@@ -493,6 +495,7 @@
       overflow: auto;
       max-inline-size: 100%;
       max-block-size: min(440px, 62vh);
+      container-type: inline-size;
       margin: 10px 0 14px;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -542,6 +545,38 @@
       color: #d1fae5;
       background: rgba(52, 211, 153, 0.07);
     }
+    @container (width < 600px) {
+      table.compare-table,
+      table.compare-table thead,
+      table.compare-table tbody,
+      table.compare-table tr,
+      table.compare-table th,
+      table.compare-table td {
+        display: block;
+      }
+      table.compare-table thead { display: none; }
+      table.compare-table tr {
+        margin-block-end: 0.9rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+      table.compare-table tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: #1a2436;
+      }
+      table.compare-table {
+        --label-2: "v6.3 Original (9-In)";
+        --label-3: "v7.5 Photo-Battens (9-In)";
+        --label-4: "v7.6 Initial HO (1:87.1)";
+        --label-5: "v7.8 Hardened HO (Latest)";
+      }
+      table.compare-table td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 700; color: var(--text); }
+      table.compare-table td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 700; color: var(--text); }
+      table.compare-table td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 700; color: var(--text); }
+      table.compare-table td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 700; color: var(--accent-strong); }
+    }
 
     .visually-hidden:where(:not(:focus-within, :active)) {
       position: absolute !important;
@@ -580,7 +615,7 @@
       <div class="loader-badge">1950 Holmby Hills / Griffith Park - Bambu Lab P1S</div>
       <p class="loader-title">Walt Disney's Carolwood Barn</p>
       <p id="loader-status" class="loader-sub">
-        Loading 6-version watertight CAD comparison bundle (v6.3 through v7.6 True HO Scale 1:87.1)...
+        Loading 7-version watertight CAD comparison bundle (v6.3 through v7.8 Print-Hardened HO Scale 1:87.1)...
       </p>
       <progress id="loader-progress" max="100" value="18">18%</progress>
     </div>
@@ -597,11 +632,12 @@
       <label for="left-ver-select" class="visually-hidden">Left viewport model version</label>
       <select id="left-ver-select">
         <option value="v7.5" selected>v7.5 9-Inch Modeler Footprint</option>
+        <option value="v7.6">v7.6 Initial HO Scale 1:87.1</option>
+        <option value="v7.8">v7.8 Print-Hardened HO 1:87.1 (Latest)</option>
         <option value="v6.3">v6.3 Original 9-Inch Baseline</option>
         <option value="v7.4">v7.4 9-Inch Rounded Cupola</option>
         <option value="v7.3">v7.3 9-Inch Dark-Core Cupola</option>
         <option value="v7.0">v7.0 9-Inch Peg-Free Lower</option>
-        <option value="v7.6">v7.6 HO Scale 1:87.1 (Latest)</option>
       </select>
       <span id="left-pane-meta" class="pane-meta">9-inch (~1:50): 192.8 x 228.0 x 127.3 mm</span>
     </div>
@@ -609,14 +645,15 @@
       <span class="pane-tag">Right</span>
       <label for="right-ver-select" class="visually-hidden">Right viewport model version</label>
       <select id="right-ver-select">
-        <option value="v7.6" selected>v7.6 HO Scale 1:87.1 (Latest)</option>
+        <option value="v7.8" selected>v7.8 Print-Hardened HO 1:87.1 (Latest)</option>
+        <option value="v7.6">v7.6 Initial HO Scale 1:87.1</option>
         <option value="v7.5">v7.5 9-Inch Modeler Footprint</option>
         <option value="v7.4">v7.4 9-Inch Rounded Cupola</option>
         <option value="v7.3">v7.3 9-Inch Dark-Core Cupola</option>
         <option value="v7.0">v7.0 9-Inch Peg-Free Lower</option>
         <option value="v6.3">v6.3 Original 9-Inch Baseline</option>
       </select>
-      <span id="right-pane-meta" class="pane-meta">HO 1:87.1: 111.9 x 117.0 x 70.0 mm (Google Earth)</span>
+      <span id="right-pane-meta" class="pane-meta">HO 1:87.1: 111.9 x 117.0 x 70.0 mm (P1S Hardened)</span>
     </div>
   </div>
 
@@ -626,8 +663,8 @@
       <div class="brand">
         <div class="brand-dot" aria-hidden="true"></div>
         <div>
-          <h1>Walt's Carolwood Barn - Interactive 3D &amp; HO-Scale Comparison</h1>
-          <span>Compare v7.6 True HO Scale (1:87.1 Google Earth Proportions) vs v7.5 - v6.3 (9-Inch Editions)</span>
+          <h1>Walt's Carolwood Barn - Interactive 3D &amp; Print-Hardened HO Comparison</h1>
+          <span>Compare v7.8 Print-Hardened HO (1:87.1) vs v7.6 HO &amp; v7.5 - v6.3 (9-Inch Editions)</span>
         </div>
       </div>
 
@@ -636,7 +673,8 @@
           Side-by-Side Split: OFF
         </button>
         <div class="divider-v" aria-hidden="true"></div>
-        <button type="button" data-quick-ver="v7.6" aria-pressed="true">v7.6 HO (1:87.1)</button>
+        <button type="button" data-quick-ver="v7.8" aria-pressed="true">v7.8 HO (Safe)</button>
+        <button type="button" data-quick-ver="v7.6" aria-pressed="false">v7.6 HO</button>
         <button type="button" data-quick-ver="v7.5" aria-pressed="false">v7.5 (9-In)</button>
         <button type="button" data-quick-ver="v7.4" aria-pressed="false">v7.4</button>
         <button type="button" data-quick-ver="v7.3" aria-pressed="false">v7.3</button>
@@ -664,8 +702,11 @@
             <button type="button" id="mode-split-btn" class="split-cta" aria-pressed="false">Split Compare</button>
           </div>
           <div id="single-ver-group" class="btn-stack">
-            <button type="button" data-ver-btn="v7.6" aria-pressed="true">
-              v7.6 True HO Scale 1:87.1 - Google Earth (Latest)
+            <button type="button" data-ver-btn="v7.8" aria-pressed="true">
+              v7.8 Print-Hardened HO 1:87.1 - P1S Safe (Latest)
+            </button>
+            <button type="button" data-ver-btn="v7.6" aria-pressed="false">
+              v7.6 Initial True HO Scale 1:87.1 - Google Earth
             </button>
             <button type="button" data-ver-btn="v7.5" aria-pressed="false">
               v7.5 9-Inch Straight Cupola &amp; Photo Battens
@@ -750,7 +791,7 @@
           <div class="btn-grid">
             <button type="button" data-base="lawn" aria-pressed="true">Carolwood Lawn</button>
             <button type="button" data-base="p1s" aria-pressed="false">P1S 256 mm Bed</button>
-            <button type="button" data-base="plates" aria-pressed="false">3 Print Plates (v7.6 HO)</button>
+            <button type="button" data-base="plates" aria-pressed="false">3 Print Plates (v7.8 HO)</button>
             <button type="button" data-base="none" aria-pressed="false">360 Off</button>
           </div>
           <div class="btn-grid">
@@ -767,15 +808,15 @@
       </aside>
 
       <div id="info-pill" class="info-pill">
-        <strong id="callout-title">v7.6 True HO Scale (1:87.1) Google-Earth &amp; Photo-Verified Edition</strong>
+        <strong id="callout-title">v7.8 Print-Hardened &amp; Speed-Optimized HO Scale (1:87.1) Edition</strong>
         <p id="callout-body">
-          Exact 1:87.1 Griffith Park / Broggie dimensions: 111.9 x 103.7 mm roof (wider than long, 32.0 x 29.65 ft), 104.9 x 96.7 mm walls, 117.0 mm max depth w/ 24.5 x 13.3 mm SE bump-out, 59.5 mm ridge, 70.0 mm centered cupola, and 0.4 mm-nozzle-calibrated 0.36 mm muntins.
+          Exact 1:87.1 Griffith Park dimensions (111.9 x 103.7 mm roof, 117.0 mm depth, 59.5 mm ridge, 70.0 mm centered cupola) + 5 Bambu Lab P1S reliability fixes: 306 mm^2 flat bump-out roof bed contact, 0.40 mm full-nozzle muntins (0 elephant-foot shrinkage), 45-deg self-supporting cupola shelf, 6 mm double-sided Main_Roof brim, and supported fence rails.
         </p>
         <div class="diff-chip-row">
           <span class="diff-chip">HO 1:87.1 (111.9 x 117.0 mm)</span>
-          <span class="diff-chip">W &gt; L Google Earth Fix</span>
-          <span class="diff-chip">59.5 mm Ridge / 70 mm Cupola</span>
-          <span class="diff-chip">0.36 mm Arachne Muntins</span>
+          <span class="diff-chip">306 mm^2 Flat Bumpout Roof</span>
+          <span class="diff-chip">0.40 mm Full-Nozzle Muntins</span>
+          <span class="diff-chip">45-Deg Cupola &amp; 6 mm Double Brim</span>
         </div>
       </div>
     </div>
@@ -799,9 +840,9 @@
 
   <!-- ==================== SPECS COMPARISON TABLE & HELP MODAL ==================== -->
   <dialog id="compare-dialog" closedby="any" aria-labelledby="compare-dialog-title">
-    <h2 id="compare-dialog-title">Walt's Carolwood Barn - CAD &amp; Scale Audit Comparison (v6.3 to v7.6 HO 1:87.1)</h2>
+    <h1 id="compare-dialog-title">Walt's Carolwood Barn - CAD, Scale &amp; P1S Print-Reliability Audit (v6.3 to v7.8 HO 1:87.1)</h1>
     <p>
-      Versions v6.3 through v7.5 were built on the original modeler's 9-inch (~1:50) footprint, which traced an inaccurate fan poster (making the barn longer than wide and pitching the roof at 49.5 deg). Version v7.6 rebuilds the barn in true HO scale (1:87.1) matched directly to Google Earth measurements of Griffith Park (5202 Zoo Drive) and Michael Broggie's "Walt Disney's Railroad Story" (834 sq ft).
+      Versions v6.3 through v7.5 used the 9-inch (~1:50) fan-poster footprint. Version v7.6 established exact Google Earth / Michael Broggie HO scale (1:87.1), and Version v7.8 hardens all 19 parts and slicer overrides for fast, zero-failure Bambu Lab P1S printing (0 AMS swaps, ~47 g PLA).
     </p>
 
     <div class="table-scroll" tabindex="0" role="region" aria-labelledby="compare-table-caption">
@@ -811,74 +852,67 @@
           <tr>
             <th scope="col">Feature / Dimension</th>
             <th scope="col">v6.3 Original (9-In)</th>
-            <th scope="col">v7.3 / v7.4 (9-In)</th>
             <th scope="col">v7.5 Photo-Battens (9-In)</th>
-            <th scope="col">v7.6 Latest True HO (1:87.1)</th>
+            <th scope="col">v7.6 Initial HO (1:87.1)</th>
+            <th scope="col">v7.8 Hardened HO (Latest)</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <th scope="row">Scale &amp; Total Envelope</th>
             <td>~1:50 (192.8 x 228.0 x 131.1 mm)</td>
-            <td>~1:50 (192.8 x 228.0 x 126.3 mm)</td>
             <td>~1:50 (192.8 x 228.0 x 127.3 mm)</td>
+            <td>1:87.1 HO: 111.9 x 117.0 x 70.0 mm</td>
             <td class="col-latest">True 1:87.1 HO: 111.9 x 117.0 x 70.0 mm (4.41 x 4.61 x 2.76 in)</td>
           </tr>
           <tr>
-            <th scope="row">Roof Width x Ridge Length</th>
+            <th scope="row">Roof &amp; Wall Footprint</th>
             <td>192.8 x 199.7 mm (L &gt; W inverted!)</td>
             <td>192.8 x 199.3 mm (L &gt; W inverted!)</td>
-            <td>192.8 x 199.3 mm (L &gt; W inverted!)</td>
-            <td class="col-latest">111.9 x 103.7 mm (4.41 x 4.08 in = 32.0 x 29.65 ft, true W &gt; L!)</td>
+            <td>111.9 x 103.7 mm roof / 104.9 x 96.7 mm walls</td>
+            <td class="col-latest">111.9 x 103.7 mm roof (32.0 x 29.65 ft, W &gt; L) / 104.9 x 96.7 mm walls (~830 sq ft)</td>
           </tr>
           <tr>
-            <th scope="row">Wall Width x Wall Length</th>
-            <td>173.0 x 186.8 mm (asymmetric eaves)</td>
-            <td>173.0 x 186.8 mm (asymmetric eaves)</td>
-            <td>173.0 x 186.8 mm (asymmetric eaves)</td>
-            <td class="col-latest">104.9 x 96.7 mm (4.13 x 3.81 in = 30.0 x 27.65 ft, ~830 sq ft, 3.5 mm eaves)</td>
+            <th scope="row">Bump-Out Roof Layer-1 Bed Contact</th>
+            <td>Separate 9-in slab</td>
+            <td>Flat 9-in print bed face</td>
+            <td>0.0 mm^2 flat contact (curved Y-Z warp tilt!)</td>
+            <td class="col-latest">305.8 mm^2 dead-planar Layer-1 contact (pure affine Y-Z warp + -23.14 deg leveling)</td>
           </tr>
           <tr>
-            <th scope="row">Gable &amp; Lean-To Spans</th>
-            <td>96.5 mm center, 47.8 W / 48.6 E</td>
-            <td>96.5 mm center, 47.8 W / 48.6 E</td>
-            <td>96.5 mm center, 47.8 W / 48.6 E</td>
-            <td class="col-latest">57.7 mm (16.5 ft) center, 28.0 mm (8.0 ft) West, 26.2 mm (7.5 ft) East</td>
+            <th scope="row">Window Muntins &amp; Layer-1 Adhesion</th>
+            <td>Chunky 1.29 mm proud bars</td>
+            <td>0.38 mm (9-in scale)</td>
+            <td>0.36 mm minus 0.15 mm elephant-foot = starved L1</td>
+            <td class="col-latest">Full-nozzle 0.40 mm muntins + per-object elefant_foot_compensation = 0 (100% L1 adhesion)</td>
           </tr>
           <tr>
-            <th scope="row">SE Dispatcher Bump-Out</th>
-            <td>47.4 mm W x 28.7 mm proj (+25% deep); South window solid</td>
-            <td>47.4 mm W x 28.7 mm proj (+25% deep); window opened</td>
-            <td>47.4 mm W x 28.7 mm proj (+25% deep); 5+2 battens</td>
-            <td class="col-latest">24.5 mm (0.96 in / 7.0 ft) W x 13.3 mm (0.52 in / 3.8 ft) proj past front eave</td>
+            <th scope="row">103.7 mm Upright Main_Roof Stability</th>
+            <td>2 flat-pack roof halves</td>
+            <td>4 mm outer_only brim</td>
+            <td>4 mm one-sided brim, crossing walls ON</td>
+            <td class="col-latest">6 mm double-sided outer_and_inner brim + reduce_crossing_wall = 1 (zero knock-over)</td>
           </tr>
           <tr>
-            <th scope="row">Heights &amp; Roof Pitches</th>
-            <td>112.0 mm ridge, 49.5 deg (14:12) over-steep poster pitch</td>
-            <td>112.0 mm ridge, 49.5 deg (14:12) over-steep poster pitch</td>
-            <td>112.0 mm ridge, 49.5 deg (14:12) over-steep poster pitch</td>
-            <td class="col-latest">59.5 mm (17 ft) ridge, 70.0 mm (20 ft) cupola, 26.2 mm (7.5 ft) eave, 24.5 mm (7 ft) door; 39.3 deg / 21.8 deg pitches</td>
-          </tr>
-          <tr>
-            <th scope="row">Centered Cupola &amp; Trim</th>
-            <td>Off-center (+2.3 mm N), blind walls, 22 pegs</td>
-            <td>Off-center, 12 open arches + Dark Core, rounded cap</td>
-            <td>Off-center, straight 54 deg pyramid cap, photo battens</td>
-            <td class="col-latest">Dead-centered (0,0) 10.5 x 10.5 mm open-arch dark-core cupola + 0.36 mm P1S-calibrated muntins</td>
+            <th scope="row">Cupola Overhang &amp; Fence Rails</th>
+            <td>Blind solid cupola, 22 pegs</td>
+            <td>Straight 54 deg cap, 9-in shelf</td>
+            <td>67.6 deg cupola shelf overhang; 18 mm bare fence bridge</td>
+            <td class="col-latest">Self-supporting 45 deg cupola bevel + 3 mm brim; 1.42 mm bed-only support under fence rails</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <h3>Interactive Viewer Tips</h3>
+    <h2>Interactive Viewer Tips</h2>
     <ul>
-      <li><strong>Compare True Physical Size vs Proportions (v7.5 9-Inch vs v7.6 HO 1:87.1):</strong> Click <strong>Side-by-Side Split</strong> to see <strong>v7.5 (9-Inch)</strong> on Left and <strong>v7.6 (HO 1:87.1)</strong> on Right at true physical scale, then click <strong>Match Visual Width: ON</strong> in the left panel to compare the wider-than-long Google Earth footprint, lower forced-perspective roof pitch, and dead-centered cupola at equal visual width!</li>
-      <li><strong>Check Bambu Lab P1S 256 x 256 mm Bed Occupancy:</strong> Switch Display Base to <strong>P1S 256 mm Bed</strong> or <strong>3 Print Plates (v7.6 HO)</strong> to see the exact 111.9 x 117.0 mm HO barn and its 3 color-separated plates on the 256 x 256 mm Textured PEI build plate.</li>
-      <li><strong>Inspect the Paint-Free Dark Cupola &amp; 2700K Workshop Glow:</strong> Click <strong>Cupola (Dark Arches)</strong> + <strong>Explode Cupola</strong>, or switch to <strong>Night</strong> to see warm 2700K workshop lighting shine through all 10 ultra-slim 0.36 mm-muntin HO windows.</li>
+      <li><strong>Compare v7.6 Initial HO vs v7.8 Print-Hardened HO (or v7.5 9-Inch):</strong> Click <strong>Side-by-Side Split</strong> (or switch Display Base to <strong>3 Print Plates (v7.8 HO)</strong>) to inspect the dead-flat <code>Small_Front_Roof</code> on Plate 3, crisp <code>0.40 mm</code> full-nozzle window muntins on Plate 4, and the <code>45 deg</code> self-supporting cupola water-table bevel.</li>
+      <li><strong>Check Proportions Across Scales:</strong> In Split Compare (<strong>v7.5 9-Inch</strong> Left vs <strong>v7.8 HO</strong> Right), toggle <strong>Match Visual Width: ON</strong> to compare the wider-than-long Google Earth footprint, lower 39.3 deg forced-perspective roof pitch, and dead-centered cupola at equal visual width.</li>
+      <li><strong>Inspect the Paint-Free Dark Cupola &amp; 2700K Workshop Glow:</strong> Click <strong>Cupola (Dark Arches)</strong> + <strong>Explode Cupola</strong>, or switch to <strong>Night</strong> to see warm 2700K workshop lighting shine through all 10 windows.</li>
     </ul>
 
     <form method="dialog" style="display:flex;justify-content:flex-end;margin-top:12px;">
-      <button class="primary" value="close">Close</button>
+      <button class="primary" value="close" autofocus>Close</button>
     </form>
   </dialog>
 
@@ -909,7 +943,7 @@
       if (!resp.ok) throw new Error(`Failed to fetch CAD bundle (HTTP ${resp.status})`);
       const gzBytes = new Uint8Array(await resp.arrayBuffer());
       loaderProgress.value = 62;
-      loaderStatus.textContent = "Decompressing watertight CAD triangles across v6.3 through v7.6 (True HO 1:87.1)...";
+      loaderStatus.textContent = "Decompressing watertight CAD triangles across v6.3 through v7.8 (Print-Hardened HO 1:87.1)...";
 
       const ds = new DecompressionStream("gzip");
       const stream = new Blob([gzBytes]).stream().pipeThrough(ds);
@@ -939,12 +973,18 @@
 
     // ==================== APPLICATION STATE ====================
     const HO_TO_9IN_WIDTH_MULT = 192.841 / 111.90; // 1.72333x for equal-width proportion comparison
+    const isHoVer = (v) => v === "v7.6" || v === "v7.8";
 
     const VERSION_INFO = {
+      "v7.8": {
+        shortMeta: "HO 1:87.1 (111.9 x 117.0 x 70.0 mm) - P1S Hardened (306 mm^2 flat roof, 0.40 mm muntins)",
+        title: "v7.8 Print-Hardened & Speed-Optimized HO Scale (1:87.1) Edition (Latest)",
+        body: "Preserves every verified 1:87.1 Griffith Park / Broggie dimension (111.9 x 103.7 mm W>L roof, 104.9 x 96.7 mm walls, 117.0 mm depth, 59.5 mm ridge, 70.0 mm centered cupola) while fixing 5 P1S print failure modes: 305.8 mm^2 dead-flat Small_Front_Roof bed contact, 0.40 mm full-nozzle muntins (elefant_foot_compensation=0), 45-deg self-supporting cupola shelf + 3 mm brim, 6 mm double-sided Main_Roof brim + reduce_crossing_wall=1, and build-plate-only support under Corral_Fence rails.",
+      },
       "v7.6": {
-        shortMeta: "HO 1:87.1 (111.9 x 117.0 x 70.0 mm) - Google Earth W>L & 59.5 mm ridge",
-        title: "v7.6 True HO Scale (1:87.1) Google-Earth & Photo-Verified Edition (Latest)",
-        body: "Matches Google Earth (5202 Zoo Dr) & Broggie (834 sq ft) in true 1:87.1 HO scale: 111.9 x 103.7 mm roof (wider than long, 32.0 x 29.65 ft), 104.9 x 96.7 mm walls, 117.0 mm max depth w/ 24.5 x 13.3 mm SE bump-out, 59.5 mm ridge, 70.0 mm dead-centered 10.5 mm cupola, 26.2 mm eave, 24.5 mm doorway, and 0.4 mm-nozzle-calibrated 0.36 mm muntins.",
+        shortMeta: "HO 1:87.1 (111.9 x 117.0 x 70.0 mm) - Initial Google Earth W>L (pre-hardening)",
+        title: "v7.6 Initial True HO Scale (1:87.1) Google-Earth & Photo-Verified Edition",
+        body: "Initial 1:87.1 HO scale build matching Google Earth (5202 Zoo Dr) & Broggie (834 sq ft), prior to v7.8's 5 P1S reliability fixes (had 0.0 mm^2 curved bump-out roof contact, 0.36 mm muntins w/ 0.15 mm elephant-foot shrinkage, and 67.6 deg cupola shelf overhang).",
       },
       "v7.5": {
         shortMeta: "9-Inch (~1:50, 192.8 x 228.0 x 127.3 mm) - straight cupola & photo battens",
@@ -1007,9 +1047,9 @@
 
     const state = {
       splitMode: false,
-      activeVersion: "v7.6",
+      activeVersion: "v7.8",
       leftVersion: "v7.5",
-      rightVersion: "v7.6",
+      rightVersion: "v7.8",
       normalizeScale: false,
       highlightPegs: true,
       env: "day",
@@ -1413,11 +1453,18 @@
           mkMesh("v73_cupola_base_white", sharedMats.jadeWhite, cupolaBase, { clickableRoof: true });
           mkMesh("v73_cupola_core_dark", sharedMats.shadowCoreDark, cupolaMid, { clickableRoof: true });
           mkMesh("v75_cupola_cap_grey", sharedMats.shingleGrey, cupolaCap, { clickableRoof: true });
-        } else {
+        } else if (ver === "v7.6") {
           mkMesh("v76_walls_red", sharedMats.barnRed, body);
           mkMesh("v76_trim_white", sharedMats.jadeWhite, body);
           mkMesh("v76_roof_grey", sharedMats.shingleGrey, roofLift, { clickableRoof: true });
           mkMesh("v76_cupola_base_white", sharedMats.jadeWhite, cupolaBase, { clickableRoof: true });
+          mkMesh("v76_cupola_core_dark", sharedMats.shadowCoreDark, cupolaMid, { clickableRoof: true });
+          mkMesh("v76_cupola_cap_grey", sharedMats.shingleGrey, cupolaCap, { clickableRoof: true });
+        } else {
+          mkMesh("v78_walls_red", sharedMats.barnRed, body);
+          mkMesh("v78_trim_white", sharedMats.jadeWhite, body);
+          mkMesh("v78_roof_grey", sharedMats.shingleGrey, roofLift, { clickableRoof: true });
+          mkMesh("v78_cupola_base_white", sharedMats.jadeWhite, cupolaBase, { clickableRoof: true });
           mkMesh("v76_cupola_core_dark", sharedMats.shadowCoreDark, cupolaMid, { clickableRoof: true });
           mkMesh("v76_cupola_cap_grey", sharedMats.shingleGrey, cupolaCap, { clickableRoof: true });
         }
@@ -1433,6 +1480,7 @@
         "v7.4": buildVersionNode("v7.4"),
         "v7.5": buildVersionNode("v7.5"),
         "v7.6": buildVersionNode("v7.6"),
+        "v7.8": buildVersionNode("v7.8"),
       };
 
       return {
@@ -1468,7 +1516,7 @@
     function syncRigToState(rig, shownVersion) {
       if (!rig) return;
       const inPlates = state.baseMode === "plates";
-      const isHo = shownVersion === "v7.6";
+      const isHo = isHoVer(shownVersion);
       const hoMult = isHo ? getEffectiveHoMult() : 1.0;
 
       rig.assembledRoot.visible = !inPlates;
@@ -1487,7 +1535,7 @@
 
       for (const [ver, node] of Object.entries(rig.versions)) {
         node.root.visible = (!inPlates && ver === shownVersion);
-        node.root.scale.setScalar(ver === "v7.6" ? hoMult : 1.0);
+        node.root.scale.setScalar(isHoVer(ver) ? hoMult : 1.0);
       }
 
       // Roof lift (0..55%) + Cupola explosion (55..100%)
@@ -1496,7 +1544,7 @@
       const explodeF = Math.max(0.0, (f - 0.55) / 0.45);
 
       for (const [ver, node] of Object.entries(rig.versions)) {
-        const localSpan = ver === "v7.6" ? 0.58 : 1.0;
+        const localSpan = isHoVer(ver) ? 0.58 : 1.0;
         node.roofLift.position.set(0, liftF * 0.84 * localSpan, -Math.max(0.0, (liftF - 0.35) / 0.65) * 0.28 * localSpan);
         node.cupolaBase.position.set(0, explodeF * 0.20 * localSpan, 0);
         node.cupolaMid.position.set(0, explodeF * 0.42 * localSpan, 0);
@@ -1655,7 +1703,7 @@
       const baseHints = {
         lawn: "Holmby Hills lawn apron & 7.25-inch-gauge Carolwood Pacific live-steam track.",
         p1s: "Exact 256 x 256 mm Bambu Lab P1S Textured PEI bed with front-left AMS filament cutter zone.",
-        plates: "Actual v7.6 HO-Scale (1:87.1) 3-color Bambu Studio P1S print layout: Plate 2 (1.25 mm Red Walls), Plate 3 (HO Roofs + Centered Cupola Cap + Dark Core), Plate 4 (0.36 mm-Muntin White Windows & Trim).",
+        plates: "Actual v7.8 Print-Hardened HO-Scale (1:87.1) 3-color P1S print layout: Plate 2 (1.25 mm Red Walls & Supported Fence), Plate 3 (6 mm Double-Brimmed Roof + 306 mm^2 Flat Bumpout Roof + Cap), Plate 4 (0.40 mm-Muntin Windows w/ 0 EFC).",
         none: "360 Off: Full orbit unlocked underneath the open-bottom barn shell.",
       };
       document.getElementById("base-hint").textContent = baseHints[state.baseMode];
@@ -1665,8 +1713,8 @@
       const calloutBody = document.getElementById("callout-body");
       const spot = CAM_CALLOUTS[state.activeCalloutKey];
       if (state.baseMode === "plates") {
-        calloutTitle.textContent = "v7.6 HO-Scale (1:87.1) Color-Separated Bambu Lab P1S Print Plates";
-        calloutBody.textContent = "Extracted directly from Walt's Barn v7.6 (HO Scale 1-87.1) - P1S.3mf: Plate 2 prints 1.25 mm Barn Red walls, fence & hoist; Plate 3 prints Shingle Grey HO roofs, centered 10.5 mm cupola cap & dark shadow core; Plate 4 prints all 10 0.4 mm-nozzle-calibrated windows (0.36 mm Arachne muntins), cupola & door trim flat.";
+        calloutTitle.textContent = "v7.8 Print-Hardened HO-Scale (1:87.1) Bambu Lab P1S Print Plates (0 AMS Swaps)";
+        calloutBody.textContent = "Extracted directly from Walt's Barn v7.8 (HO Scale 1-87.1) - P1S.3mf: Plate 2 prints 1.25 mm Red walls + bed-supported Corral_Fence; Plate 3 prints 6 mm double-brimmed Main_Roof + 306 mm^2 dead-flat Small_Front_Roof + cupola cap/core; Plate 4 prints 0.40 mm-muntin windows (elefant_foot_compensation=0) & 45-deg cupola base.";
       } else if (spot) {
         calloutTitle.textContent = spot.title;
         calloutBody.textContent = spot.body;
@@ -1741,8 +1789,8 @@
         west:    [[-1.28, 0.40,  0.64], [-0.40, 0.18,  0.16]],
         inside:  [[ 0.46, 1.26,  0.80], [ 0.02, 0.20,  0.00]],
       };
-      const useHoCam = (!state.splitMode && state.activeVersion === "v7.6" && getEffectiveHoMult() === 1.0)
-        || (state.splitMode && state.leftVersion === "v7.6" && state.rightVersion === "v7.6" && getEffectiveHoMult() === 1.0);
+      const useHoCam = (!state.splitMode && isHoVer(state.activeVersion) && getEffectiveHoMult() === 1.0)
+        || (state.splitMode && isHoVer(state.leftVersion) && isHoVer(state.rightVersion) && getEffectiveHoMult() === 1.0);
       const presets = useHoCam ? presetsHo : presets9In;
 
       if (name === "inside" && state.targetRoofFrac < 0.50) {
@@ -1953,7 +2001,7 @@
         state.activeVersion = ver;
         if (state.baseMode === "plates") state.baseMode = "lawn";
         updateAllUIAndRigs();
-        if (wasSplit || (prevVer === "v7.6") !== (ver === "v7.6")) {
+        if (wasSplit || isHoVer(prevVer) !== isHoVer(ver)) {
           setCameraPreset(state.activeCalloutKey || "hero");
         }
         announce(`Showing ${VERSION_INFO[ver].title}`);
@@ -2053,7 +2101,7 @@
           if (nextBase === "plates") {
             state.splitMode = false;
             flyCamera([0.0, 3.65, 5.15], [0.0, 0.25, 0.0]);
-            announce("Showing all 3 color-separated Bambu Lab P1S print plates from v7.6 HO Scale 1:87.1");
+            announce("Showing all 3 color-separated Bambu Lab P1S print plates from v7.8 Print-Hardened HO Scale 1:87.1");
           } else if (nextBase === "p1s") {
             flyCamera([1.85, 1.48, 2.25], [0.0, 0.25, 0.0]);
           } else if (prevBase === "plates" || prevBase === "p1s") {
@@ -2089,22 +2137,17 @@
         panelBtn.setAttribute("aria-expanded", String(!collapsed));
       });
 
-      // Modal Dialog with mandatory Safari closedby="any" light-dismiss fallback (Modern Web Guidance)
+      // Modal Dialog with mandatory Safari closedby="any" pointerdown/pointerup light-dismiss fallback (Modern Web Guidance)
       const compareDialog = document.getElementById("compare-dialog");
       document.getElementById("compare-table-btn").addEventListener("click", () => compareDialog.showModal());
       if (!("closedBy" in HTMLDialogElement.prototype)) {
-        compareDialog.addEventListener("click", (event) => {
-          if (event.target !== compareDialog) return;
-          const rect = compareDialog.getBoundingClientRect();
-          const isDialogContent = (
-            rect.top <= event.clientY &&
-            event.clientY <= rect.top + rect.height &&
-            rect.left <= event.clientX &&
-            event.clientX <= rect.left + rect.width
-          );
-          if (isDialogContent) return;
-          compareDialog.close();
-        });
+        const outside = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        compareDialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e, compareDialog); });
+        compareDialog.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e, compareDialog)) compareDialog.close(); });
       }
     }
 
