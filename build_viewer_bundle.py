@@ -32,7 +32,8 @@ V70_ASM_DIR = os.path.join(BARN_ROOT, "Walt's Barn v7.0", "meshes_assembled_v7")
 V73_ASM_DIR = os.path.join(BARN_ROOT, "Walt's Barn v7.3", "meshes_assembled_v7_3")
 V74_ASM_DIR = os.path.join(BARN_ROOT, "Walt's Barn v7.4", "meshes_assembled_v7_4")
 V75_ASM_DIR = os.path.join(BARN_ROOT, "Walt's Barn v7.5", "meshes_assembled_v7_5")
-V75_3MF_PATH = os.path.join(BARN_ROOT, "Walt's Barn v7.5 - P1S.3mf")
+V76_ASM_DIR = os.path.join(BARN_ROOT, "Walt's Barn v7.6", "meshes_assembled_v7_6")
+V76_3MF_PATH = os.path.join(BARN_ROOT, "Walt's Barn v7.6 (HO Scale 1-87.1) - P1S.3mf")
 
 VIEWER_DIR = os.path.join(BARN_ROOT, "Interactive_3D_Viewer")
 DATA_DIR = os.path.join(VIEWER_DIR, "data")
@@ -154,6 +155,7 @@ def main():
     v73 = lambda fn: (os.path.join(V73_ASM_DIR, fn), 1.0)
     v74 = lambda fn: (os.path.join(V74_ASM_DIR, fn), 1.0)
     v75 = lambda fn: (os.path.join(V75_ASM_DIR, fn), 1.0)
+    v76 = lambda fn: (os.path.join(V76_ASM_DIR, fn), 1.0)
 
     peg_files = sorted(glob.glob(os.path.join(V63_RAW_9IN_DIR, "*Peg*.stl")))
     wall_pegs = [(p, 1000.0) for p in peg_files if "PegPergola" not in os.path.basename(p)]
@@ -209,6 +211,20 @@ def main():
         + [v75("Walts_Barn_v7_5_Main_Door_Frame.stl")]
     )
 
+    v76_walls = [
+        v76("Walts_Barn_v7_6_Walls_Shell.stl"),
+        v76("Walts_Barn_v7_6_Corral_Fence.stl"),
+        v76("Walts_Barn_v7_6_Hoist_Beam.stl"),
+    ]
+    v76_trim_white = (
+        [v76(fn) for fn in sorted(os.listdir(V76_ASM_DIR)) if "_Win_" in fn]
+        + [v76("Walts_Barn_v7_6_Main_Door_Frame.stl")]
+    )
+    v76_roof = [
+        v76("Walts_Barn_v7_6_Main_Roof.stl"),
+        v76("Walts_Barn_v7_6_Small_Front_Roof.stl"),
+    ]
+
     mesh_groups = {
         # --- v6.3 Original Baseline ---
         "v63_walls_red":         v63_walls,
@@ -237,17 +253,25 @@ def main():
         "v74_walls_red":         v74_walls,
         "v74_trim_white":        v74_trim_white,
 
-        # --- v7.5 Latest Straight-Pyramidal Cupola Roof & Photo-Counted Vertical Batten Edition ---
+        # --- v7.5 Straight-Pyramidal Cupola Roof & Photo-Counted Vertical Batten Edition (9-Inch Scale) ---
         "v75_walls_red":         v75_walls,
         "v75_trim_white":        v75_trim_white,
         "v75_cupola_cap_grey":   [v75("Walts_Barn_v7_5_Cupola_Roof_Cap.stl")],
+
+        # --- v7.6 Latest True HO Scale (1:87.1) Google-Earth & Photo-Verified Edition ---
+        "v76_walls_red":         v76_walls,
+        "v76_trim_white":        v76_trim_white,
+        "v76_roof_grey":         v76_roof,
+        "v76_cupola_base_white": [v76("Walts_Barn_v7_6_Cupola_Base.stl")],
+        "v76_cupola_core_dark":  [v76("Walts_Barn_v7_6_Cupola_Shadow_Core.stl")],
+        "v76_cupola_cap_grey":   [v76("Walts_Barn_v7_6_Cupola_Roof_Cap.stl")],
     }
 
     compiled = {}
     for key, specs in mesh_groups.items():
         compiled[key] = merge_stls_to_indexed_three(specs)
 
-    plate_meshes = extract_print_plates_from_3mf(V75_3MF_PATH)
+    plate_meshes = extract_print_plates_from_3mf(V76_3MF_PATH)
     compiled.update(plate_meshes)
 
     chunks = []
@@ -278,7 +302,7 @@ def main():
 
     header = {
         "model": "Walt's Carolwood Barn (1950 Holmby Hills / Griffith Park) - Bambu Lab P1S 3D Print Kit",
-        "versions": ["v6.3", "v7.0", "v7.3", "v7.4", "v7.5"],
+        "versions": ["v6.3", "v7.0", "v7.3", "v7.4", "v7.5", "v7.6"],
         "scale_unit_mm": 100.0,
         "meshes": meshes_meta,
     }
