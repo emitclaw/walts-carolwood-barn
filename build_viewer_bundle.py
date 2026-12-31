@@ -38,7 +38,8 @@ V79_ASM_DIR = os.path.join(BARN_ROOT, "Walt's Barn v7.9", "meshes_assembled_v7_9
 V80_ASM_DIR = os.path.join(BARN_ROOT, "Walt's Barn v8.0", "meshes_assembled_v8_0")
 V81_ASM_DIR = os.path.join(BARN_ROOT, "Walt's Barn v8.1", "meshes_assembled_v8_1")
 V82_ASM_DIR = os.path.join(BARN_ROOT, "Walt's Barn v8.2", "meshes_assembled_v8_2")
-V82_3MF_PATH = os.path.join(BARN_ROOT, "Walt's Barn v8.2 (HO Scale 1-87.1) - P1S.3mf")
+V83_ASM_DIR = os.path.join(BARN_ROOT, "Walt's Barn v8.3", "meshes_assembled_v8_3")
+V83_3MF_PATH = os.path.join(BARN_ROOT, "Walt's Barn v8.3 (HO Scale 1-87.1) - P1S.3mf")
 
 VIEWER_DIR = os.path.join(BARN_ROOT, "Interactive_3D_Viewer")
 DATA_DIR = os.path.join(VIEWER_DIR, "data")
@@ -166,6 +167,7 @@ def main():
     v80 = lambda fn: (os.path.join(V80_ASM_DIR, fn), 1.0)
     v81 = lambda fn: (os.path.join(V81_ASM_DIR, fn), 1.0)
     v82 = lambda fn: (os.path.join(V82_ASM_DIR, fn), 1.0)
+    v83 = lambda fn: (os.path.join(V83_ASM_DIR, fn), 1.0)
 
     peg_files = sorted(glob.glob(os.path.join(V63_RAW_9IN_DIR, "*Peg*.stl")))
     wall_pegs = [(p, 1000.0) for p in peg_files if "PegPergola" not in os.path.basename(p)]
@@ -285,6 +287,20 @@ def main():
         v82("Walts_Barn_v8_2_Small_Front_Roof.stl"),
     ]
 
+    v83_walls = [
+        v83("Walts_Barn_v8_3_Walls_Shell.stl"),
+        v83("Walts_Barn_v8_3_Corral_Fence.stl"),
+        v83("Walts_Barn_v8_3_Hoist_Beam.stl"),
+    ]
+    v83_trim_white = (
+        [v83(fn) for fn in sorted(os.listdir(V83_ASM_DIR)) if "_Win_" in fn]
+        + [v83("Walts_Barn_v8_3_Main_Door_Frame.stl")]
+    )
+    v83_roof = [
+        v83("Walts_Barn_v8_3_Main_Roof.stl"),
+        v83("Walts_Barn_v8_3_Small_Front_Roof.stl"),
+    ]
+
     mesh_groups = {
         # --- v6.3 Original Baseline ---
         "v63_walls_red":         v63_walls,
@@ -347,17 +363,25 @@ def main():
         "v81_roof_grey":         v81_roof,
         "v81_cupola_base_white": [v81("Walts_Barn_v8_1_Cupola_Base.stl")],
 
-        # --- v8.2 Latest Sculpted-Shingle Straight Sharp-Edged Roofs & Self-Stopping Trim HO Scale (1:87.1) Edition ---
+        # --- v8.2 Sculpted-Shingle Straight Sharp-Edged Roofs & Self-Stopping Trim HO Scale (1:87.1) Edition ---
         "v82_walls_red":         v82_walls,
         "v82_roof_grey":         v82_roof,
         "v82_cupola_base_white": [v82("Walts_Barn_v8_2_Cupola_Base.stl")],
+
+        # --- v8.3 Latest Photo-Verified Tall Gable, Square-Pane Windows, Hook-Free Ridge Beam & Sculpted Shingles HO (1:87.1) ---
+        "v83_walls_red":         v83_walls,
+        "v83_trim_white":        v83_trim_white,
+        "v83_roof_grey":         v83_roof,
+        "v83_cupola_base_white": [v83("Walts_Barn_v8_3_Cupola_Base.stl")],
+        "v83_cupola_core_dark":  [v83("Walts_Barn_v8_3_Cupola_Shadow_Core.stl")],
+        "v83_cupola_cap_grey":   [v83("Walts_Barn_v8_3_Cupola_Roof_Cap.stl")],
     }
 
     compiled = {}
     for key, specs in mesh_groups.items():
         compiled[key] = merge_stls_to_indexed_three(specs)
 
-    plate_meshes = extract_print_plates_from_3mf(V82_3MF_PATH)
+    plate_meshes = extract_print_plates_from_3mf(V83_3MF_PATH)
     compiled.update(plate_meshes)
 
     chunks = []
@@ -388,7 +412,7 @@ def main():
 
     header = {
         "model": "Walt's Carolwood Barn (1950 Holmby Hills / Griffith Park) - Bambu Lab P1S 3D Print Kit",
-        "versions": ["v6.3", "v7.0", "v7.3", "v7.4", "v7.5", "v7.6", "v7.8", "v7.9", "v8.0", "v8.1", "v8.2"],
+        "versions": ["v6.3", "v7.0", "v7.3", "v7.4", "v7.5", "v7.6", "v7.8", "v7.9", "v8.0", "v8.1", "v8.2", "v8.3"],
         "scale_unit_mm": 100.0,
         "meshes": meshes_meta,
     }
